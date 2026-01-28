@@ -245,6 +245,21 @@
         console.log("Saved to LocalStorage:", existingData);
       }
 
+      // --- 2.6 Function loadFromStorage ---
+      function loadFromStorage() {
+        // 1. ดึงข้อมูลจาก localStorage โดยใช้ชื่อ key 'studentData'
+        let jsonStr = localStorage.getItem("studentData");
+
+        // 2. ตรวจสอบว่ามีข้อมูลหรือไม่
+        if (jsonStr) {
+          // ถ้ามี: ให้แปลงจาก String -> Array (JSON) แล้วส่งค่ากลับไป
+          return JSON.parse(jsonStr);
+        } else {
+          // ถ้าไม่มี: ให้ส่งค่ากลับเป็น null
+          return null;
+        }
+      }
+
       // --- Event Listener (การทำงานหลัก) ---
       document
         .getElementById("btn-calculate")
