@@ -201,186 +201,187 @@
       </div>
     </div>
 
-<script>
-  // ==========================================
-  // 2.1 Input Validation Function
-  // ==========================================
-  // ฟังก์ชันตรวจสอบความถูกต้องของคะแนน
-  // คืนค่า true ถ้าคะแนนอยู่ในช่วง 0-100 และเป็นตัวเลข
-  // คืนค่า false ถ้าไม่ผ่านเงื่อนไข
-  function validateScore(score) {
-    // ตรวจสอบว่าไม่ว่าง
-    if (String(score).trim() === "") return false;
-    
-    // แปลงเป็นตัวเลข
-    const num = Number(score);
-    
-    // ตรวจสอบว่าเป็นตัวเลข
-    if (isNaN(num)) return false;
-    
-    // ตรวจสอบว่าอยู่ในช่วง 0-100
-    if (num < 0 || num > 100) return false;
-    
-    return true;
-  }
+    <script>
+      // ==========================================
+      // 2.1 Input Validation Function
+      // ==========================================
+      // ฟังก์ชันตรวจสอบความถูกต้องของคะแนน
+      // คืนค่า true ถ้าคะแนนอยู่ในช่วง 0-100 และเป็นตัวเลข
+      // คืนค่า false ถ้าไม่ผ่านเงื่อนไข
+      function validateScore(score) {
+        // ตรวจสอบว่าไม่ว่าง
+        if (String(score).trim() === "") return false;
 
-  // ==========================================
-  // 2.2 Calculate Score Function
-  // ==========================================
-  // ฟังก์ชันคำนวณคะแนนรวมตามสูตร
-  // Midterm (20%) + Final (50%) + Assignment (30%)
-  function calculateScore(midterm, final, assignment) {
-    return midterm * 0.2 + final * 0.5 + assignment * 0.3;
-  }
+        // แปลงเป็นตัวเลข
+        const num = Number(score);
 
-  // ==========================================
-  // 2.3 Get Letter Grade Function
-  // ==========================================
-  // ฟังก์ชันแปลงคะแนนเป็นเกรดตัวอักษร (A, B, C, D, F)
-  // ตามเกณฑ์: A(80+), B(70-79), C(60-69), D(50-59), F(0-49)
-  function getGrade(score) {
-    if (score >= 80) return "A";
-    else if (score >= 70) return "B";
-    else if (score >= 60) return "C";
-    else if (score >= 50) return "D";
-    else return "F";
-  }
+        // ตรวจสอบว่าเป็นตัวเลข
+        if (isNaN(num)) return false;
 
-  // ==========================================
-  // 2.4 Get Pass/Fail Status Function
-  // ==========================================
-  // ฟังก์ชันกำหนดสถานะผ่าน/ไม่ผ่าน
-  // เกรด F = FAIL, เกรด A-D = PASS
-  function getStatus(grade) {
-    return grade === "F" ? "FAIL" : "PASS";
-  }
+        // ตรวจสอบว่าอยู่ในช่วง 0-100
+        if (num < 0 || num > 100) return false;
 
-  // ==========================================
-  // 2.5 Save to LocalStorage Function
-  // ==========================================
-  // ฟังก์ชันบันทึกข้อมูลนักเรียนลง localStorage
-  // รับ object ข้อมูลนักเรียน และเพิ่มเข้าไปใน array ที่มีอยู่
-  function saveToStorage(studentObj) {
-    // ดึงข้อมูลเดิมจาก localStorage หรือสร้าง array ใหม่ถ้าไม่มี
-    let existingData = JSON.parse(localStorage.getItem("studentData")) || [];
-    
-    // เพิ่มข้อมูลใหม่เข้าไปใน array
-    existingData.push(studentObj);
-    
-    // บันทึกกลับลง localStorage โดยแปลงเป็น JSON string
-    localStorage.setItem("studentData", JSON.stringify(existingData));
-    
-    // แสดงข้อมูลที่บันทึกใน console
-    console.log("Saved to LocalStorage:", existingData);
-  }
-
-  // ==========================================
-  // 2.6 Load from LocalStorage Function
-  // ==========================================
-  // ฟังก์ชันโหลดข้อมูลจาก localStorage
-  // คืนค่า array ของข้อมูลนักเรียนถ้ามี หรือ null ถ้าไม่มี
-  function loadFromStorage() {
-    // ดึง JSON string จาก localStorage
-    let jsonStr = localStorage.getItem("studentData");
-    
-    if (jsonStr) {
-      // แปลง JSON string กลับเป็น array
-      return JSON.parse(jsonStr);
-    } else {
-      // ไม่มีข้อมูล คืนค่า null
-      return null;
-    }
-  }
-
-  // ==========================================
-  // 2.7 Main Calculate Handler Function
-  // ==========================================
-  // ฟังก์ชันหลักสำหรับจัดการเมื่อกดปุ่ม Calculate
-  // ทำการตรวจสอบ input, คำนวณเกรด, แสดงผล และบันทึกข้อมูล
-  function handleCalculate() {
-    // ======== ขั้นตอนที่ 1: ดึงค่าจาก input fields ========
-    let name = document.getElementById("student-name").value;
-    let subject = document.getElementById("subject-name").value;
-    let midStr = document.getElementById("midterm-score").value;
-    let finalStr = document.getElementById("final-score").value;
-    let assignStr = document.getElementById("assignment-score").value;
-
-    // ======== ขั้นตอนที่ 2: ตรวจสอบความถูกต้องของ input ========
-    
-    // ตรวจสอบชื่อและรายวิชาว่าไม่ว่าง
-    if (name.trim() === "" || subject.trim() === "") {
-      alert("Please enter student name and subject");
-      return; // หยุดการทำงานถ้าไม่ผ่าน
-    }
-
-    // ตรวจสอบคะแนนว่าอยู่ในช่วง 0-100 และเป็นตัวเลข
-    if (
-      !validateScore(midStr) ||
-      !validateScore(finalStr) ||
-      !validateScore(assignStr)
-    ) {
-      // ฟังก์ชันช่วยเช็คว่าเป็นตัวเลขที่ถูกต้องหรือไม่
-      const isInvalidNum = (str) =>
-        String(str).trim() === "" || isNaN(Number(str));
-
-      // แสดงข้อความเตือนที่เหมาะสม
-      if (
-        isInvalidNum(midStr) ||
-        isInvalidNum(finalStr) ||
-        isInvalidNum(assignStr)
-      ) {
-        alert("Please enter valid numbers only"); // กรณีไม่ใช่ตัวเลข
-      } else {
-        alert("All scores must be between 0-100"); // กรณีเป็นตัวเลขแต่เกินช่วง
+        return true;
       }
-      return; // หยุดการทำงานถ้าไม่ผ่าน
-    }
 
-    // ======== ขั้นตอนที่ 3: คำนวณคะแนนรวม ========
-    let mid = Number(midStr);
-    let fin = Number(finalStr);
-    let ass = Number(assignStr);
-    let total = calculateScore(mid, fin, ass);
+      // ==========================================
+      // 2.2 Calculate Score Function
+      // ==========================================
+      // ฟังก์ชันคำนวณคะแนนรวมตามสูตร
+      // Midterm (20%) + Final (50%) + Assignment (30%)
+      function calculateScore(midterm, final, assignment) {
+        return midterm * 0.2 + final * 0.5 + assignment * 0.3;
+      }
 
-    // ======== ขั้นตอนที่ 4: แปลงคะแนนเป็นเกรดตัวอักษร ========
-    let grade = getGrade(total);
+      // ==========================================
+      // 2.3 Get Letter Grade Function
+      // ==========================================
+      // ฟังก์ชันแปลงคะแนนเป็นเกรดตัวอักษร (A, B, C, D, F)
+      // ตามเกณฑ์: A(80+), B(70-79), C(60-69), D(50-59), F(0-49)
+      function getGrade(score) {
+        if (score >= 80) return "A";
+        else if (score >= 70) return "B";
+        else if (score >= 60) return "C";
+        else if (score >= 50) return "D";
+        else return "F";
+      }
 
-    // ======== ขั้นตอนที่ 5: กำหนดสถานะ PASS/FAIL ========
-    let status = getStatus(grade);
+      // ==========================================
+      // 2.4 Get Pass/Fail Status Function
+      // ==========================================
+      // ฟังก์ชันกำหนดสถานะผ่าน/ไม่ผ่าน
+      // เกรด F = FAIL, เกรด A-D = PASS
+      function getStatus(grade) {
+        return grade === "F" ? "FAIL" : "PASS";
+      }
 
-    // ======== ขั้นตอนที่ 6: แสดงผลลัพธ์บนหน้าเว็บ ========
-    // แสดงคะแนนรวม
-    document.getElementById("total-score").innerText = total.toFixed(2);
-    
-    // แสดงเกรด
-    document.getElementById("final-grade").innerText = grade;
-    
-    // แสดงสถานะและเปลี่ยนสีตามผลลัพธ์
-    let statusElem = document.getElementById("pass-status");
-    statusElem.innerText = status;
-    statusElem.style.color = status === "FAIL" ? "red" : "green";
-    
-    // แสดง result container
-    document.getElementById("result-container").style.display = "block";
+      // ==========================================
+      // 2.5 Save to LocalStorage Function
+      // ==========================================
+      // ฟังก์ชันบันทึกข้อมูลนักเรียนลง localStorage
+      // รับ object ข้อมูลนักเรียน และเพิ่มเข้าไปใน array ที่มีอยู่
+      function saveToStorage(studentObj) {
+        // ดึงข้อมูลเดิมจาก localStorage หรือสร้าง array ใหม่ถ้าไม่มี
+        let existingData =
+          JSON.parse(localStorage.getItem("studentData")) || [];
 
-    // ======== ขั้นตอนที่ 7: เตรียมข้อมูลในรูปแบบ Object ========
-    let studentData = {
-      name: name,
-      subject: subject,
-      midterm: mid,
-      final: fin,
-      assignment: ass,
-      score: total,
-      grade: grade,
-      status: status,
-    };
+        // เพิ่มข้อมูลใหม่เข้าไปใน array
+        existingData.push(studentObj);
 
-    // ======== ขั้นตอนที่ 8: บันทึกข้อมูลลง localStorage ========
-    saveToStorage(studentData);
+        // บันทึกกลับลง localStorage โดยแปลงเป็น JSON string
+        localStorage.setItem("studentData", JSON.stringify(existingData));
 
-    // ======== ขั้นตอนที่ 9: เพิ่มข้อมูลลงตาราง History ทันที ========
-    const tbody = document.querySelector("#history-table tbody");
-    const newRow = `<tr>
+        // แสดงข้อมูลที่บันทึกใน console
+        console.log("Saved to LocalStorage:", existingData);
+      }
+
+      // ==========================================
+      // 2.6 Load from LocalStorage Function
+      // ==========================================
+      // ฟังก์ชันโหลดข้อมูลจาก localStorage
+      // คืนค่า array ของข้อมูลนักเรียนถ้ามี หรือ null ถ้าไม่มี
+      function loadFromStorage() {
+        // ดึง JSON string จาก localStorage
+        let jsonStr = localStorage.getItem("studentData");
+
+        if (jsonStr) {
+          // แปลง JSON string กลับเป็น array
+          return JSON.parse(jsonStr);
+        } else {
+          // ไม่มีข้อมูล คืนค่า null
+          return null;
+        }
+      }
+
+      // ==========================================
+      // 2.7 Main Calculate Handler Function
+      // ==========================================
+      // ฟังก์ชันหลักสำหรับจัดการเมื่อกดปุ่ม Calculate
+      // ทำการตรวจสอบ input, คำนวณเกรด, แสดงผล และบันทึกข้อมูล
+      function handleCalculate() {
+        // ======== ขั้นตอนที่ 1: ดึงค่าจาก input fields ========
+        let name = document.getElementById("student-name").value;
+        let subject = document.getElementById("subject-name").value;
+        let midStr = document.getElementById("midterm-score").value;
+        let finalStr = document.getElementById("final-score").value;
+        let assignStr = document.getElementById("assignment-score").value;
+
+        // ======== ขั้นตอนที่ 2: ตรวจสอบความถูกต้องของ input ========
+
+        // ตรวจสอบชื่อและรายวิชาว่าไม่ว่าง
+        if (name.trim() === "" || subject.trim() === "") {
+          alert("Please enter student name and subject");
+          return; // หยุดการทำงานถ้าไม่ผ่าน
+        }
+
+        // ตรวจสอบคะแนนว่าอยู่ในช่วง 0-100 และเป็นตัวเลข
+        if (
+          !validateScore(midStr) ||
+          !validateScore(finalStr) ||
+          !validateScore(assignStr)
+        ) {
+          // ฟังก์ชันช่วยเช็คว่าเป็นตัวเลขที่ถูกต้องหรือไม่
+          const isInvalidNum = (str) =>
+            String(str).trim() === "" || isNaN(Number(str));
+
+          // แสดงข้อความเตือนที่เหมาะสม
+          if (
+            isInvalidNum(midStr) ||
+            isInvalidNum(finalStr) ||
+            isInvalidNum(assignStr)
+          ) {
+            alert("Please enter valid numbers only"); // กรณีไม่ใช่ตัวเลข
+          } else {
+            alert("All scores must be between 0-100"); // กรณีเป็นตัวเลขแต่เกินช่วง
+          }
+          return; // หยุดการทำงานถ้าไม่ผ่าน
+        }
+
+        // ======== ขั้นตอนที่ 3: คำนวณคะแนนรวม ========
+        let mid = Number(midStr);
+        let fin = Number(finalStr);
+        let ass = Number(assignStr);
+        let total = calculateScore(mid, fin, ass);
+
+        // ======== ขั้นตอนที่ 4: แปลงคะแนนเป็นเกรดตัวอักษร ========
+        let grade = getGrade(total);
+
+        // ======== ขั้นตอนที่ 5: กำหนดสถานะ PASS/FAIL ========
+        let status = getStatus(grade);
+
+        // ======== ขั้นตอนที่ 6: แสดงผลลัพธ์บนหน้าเว็บ ========
+        // แสดงคะแนนรวม
+        document.getElementById("total-score").innerText = total.toFixed(2);
+
+        // แสดงเกรด
+        document.getElementById("final-grade").innerText = grade;
+
+        // แสดงสถานะและเปลี่ยนสีตามผลลัพธ์
+        let statusElem = document.getElementById("pass-status");
+        statusElem.innerText = status;
+        statusElem.style.color = status === "FAIL" ? "red" : "green";
+
+        // แสดง result container
+        document.getElementById("result-container").style.display = "block";
+
+        // ======== ขั้นตอนที่ 7: เตรียมข้อมูลในรูปแบบ Object ========
+        let studentData = {
+          name: name,
+          subject: subject,
+          midterm: mid,
+          final: fin,
+          assignment: ass,
+          score: total,
+          grade: grade,
+          status: status,
+        };
+
+        // ======== ขั้นตอนที่ 8: บันทึกข้อมูลลง localStorage ========
+        saveToStorage(studentData);
+
+        // ======== ขั้นตอนที่ 9: เพิ่มข้อมูลลงตาราง History ทันที ========
+        const tbody = document.querySelector("#history-table tbody");
+        const newRow = `<tr>
       <td>${studentData.name}</td>
       <td>${studentData.subject}</td>
       <td>${studentData.score.toFixed(2)}</td>
@@ -388,81 +389,81 @@
       <td>${studentData.status}</td>
     </tr>`;
 
-    // ตรวจสอบว่าตารางมีข้อความ "No data." อยู่หรือไม่
-    if (tbody.innerHTML.includes("No data.")) {
-      // ถ้ามี ให้แทนที่ด้วยข้อมูลใหม่
-      tbody.innerHTML = newRow;
-    } else {
-      // ถ้าไม่มี ให้เพิ่มต่อท้าย
-      tbody.innerHTML += newRow;
-    }
-  }
+        // ตรวจสอบว่าตารางมีข้อความ "No data." อยู่หรือไม่
+        if (tbody.innerHTML.includes("No data.")) {
+          // ถ้ามี ให้แทนที่ด้วยข้อมูลใหม่
+          tbody.innerHTML = newRow;
+        } else {
+          // ถ้าไม่มี ให้เพิ่มต่อท้าย
+          tbody.innerHTML += newRow;
+        }
+      }
 
-  // ==========================================
-  // 2.8 Clear Form Function
-  // ==========================================
-  // ฟังก์ชันล้างข้อมูลในฟอร์มและซ่อนผลลัพธ์
-  function handleClear() {
-    // ล้างค่าใน input fields ทั้งหมด
-    document.getElementById("student-name").value = "";
-    document.getElementById("subject-name").value = "";
-    document.getElementById("midterm-score").value = "";
-    document.getElementById("final-score").value = "";
-    document.getElementById("assignment-score").value = "";
+      // ==========================================
+      // 2.8 Clear Form Function
+      // ==========================================
+      // ฟังก์ชันล้างข้อมูลในฟอร์มและซ่อนผลลัพธ์
+      function handleClear() {
+        // ล้างค่าใน input fields ทั้งหมด
+        document.getElementById("student-name").value = "";
+        document.getElementById("subject-name").value = "";
+        document.getElementById("midterm-score").value = "";
+        document.getElementById("final-score").value = "";
+        document.getElementById("assignment-score").value = "";
 
-    // ซ่อน result section
-    document.getElementById("result-container").style.display = "none";
-  }
+        // ซ่อน result section
+        document.getElementById("result-container").style.display = "none";
+      }
 
-  // ==========================================
-  // 2.9 Auto-load on Page Load
-  // ==========================================
-  // โหลดข้อมูลจาก localStorage และแสดงในตารางเมื่อ page โหลดเสร็จ
-  window.addEventListener("DOMContentLoaded", () => {
-    // โหลดข้อมูลจาก localStorage
-    const data = loadFromStorage();
+      // ==========================================
+      // 2.9 Auto-load on Page Load
+      // ==========================================
+      // โหลดข้อมูลจาก localStorage และแสดงในตารางเมื่อ page โหลดเสร็จ
+      window.addEventListener("DOMContentLoaded", () => {
+        // โหลดข้อมูลจาก localStorage
+        const data = loadFromStorage();
 
-    // เข้าถึง tbody ของตาราง
-    const tbody = document.querySelector("#history-table tbody");
+        // เข้าถึง tbody ของตาราง
+        const tbody = document.querySelector("#history-table tbody");
 
-    // ตรวจสอบว่ามีข้อมูลหรือไม่
-    if (data && data.length > 0) {
-      // ใช้ .map() สร้าง HTML rows จาก array ของข้อมูล
-      const rows = data
-        .map((item) => {
-          return `<tr>
+        // ตรวจสอบว่ามีข้อมูลหรือไม่
+        if (data && data.length > 0) {
+          // ใช้ .map() สร้าง HTML rows จาก array ของข้อมูล
+          const rows = data
+            .map((item) => {
+              return `<tr>
           <td>${item.name}</td>
           <td>${item.subject}</td>
           <td>${item.score.toFixed(2)}</td>
           <td>${item.grade}</td>
           <td>${item.status}</td>
         </tr>`;
-        })
-        .join(""); // รวม array เป็น string เดียว
+            })
+            .join(""); // รวม array เป็น string เดียว
 
-      // แสดงข้อมูลในตาราง
-      tbody.innerHTML = rows;
-    } else {
-      // ถ้าไม่มีข้อมูล แสดงข้อความ "No data."
-      tbody.innerHTML =
-        '<tr><td colspan="5" style="text-align:center">No data.</td></tr>';
-    }
-  });
+          // แสดงข้อมูลในตาราง
+          tbody.innerHTML = rows;
+        } else {
+          // ถ้าไม่มีข้อมูล แสดงข้อความ "No data."
+          tbody.innerHTML =
+            '<tr><td colspan="5" style="text-align:center">No data.</td></tr>';
+        }
+      });
 
-  // ==========================================
-  // 2.10 Event Listeners for Buttons
-  // ==========================================
-  // กำหนด event listener ให้กับปุ่มต่างๆ
-  
-  // ปุ่ม Calculate - เรียกใช้ฟังก์ชัน handleCalculate เมื่อคลิก
-  document
-    .getElementById("btn-calculate")
-    .addEventListener("click", handleCalculate);
+      // ==========================================
+      // 2.10 Event Listeners for Buttons
+      // ==========================================
+      // กำหนด event listener ให้กับปุ่มต่างๆ
 
-  // ปุ่ม Clear - เรียกใช้ฟังก์ชัน handleClear เมื่อคลิก
-  document
-    .getElementById("btn-clear")
-    .addEventListener("click", handleClear);
-</script>
+      // ปุ่ม Calculate - เรียกใช้ฟังก์ชัน handleCalculate เมื่อคลิก
+      document
+        .getElementById("btn-calculate")
+        .addEventListener("click", handleCalculate);
+
+      // ปุ่ม Clear - เรียกใช้ฟังก์ชัน handleClear เมื่อคลิก
+      document
+        .getElementById("btn-clear")
+        .addEventListener("click", handleClear);
+    </script>
   </body>
 </html>
