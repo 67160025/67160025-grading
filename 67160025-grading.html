@@ -232,98 +232,109 @@
 
       // --- 2.5 Save to Storage ---
       function saveToStorage(studentObj) {
-        // ดึงข้อมูลเก่าออกมาแปลงเป็น Array (ถ้าไม่มีให้ใช้ [])
         let existingData =
           JSON.parse(localStorage.getItem("studentData")) || [];
-
-        // เพิ่มข้อมูลใหม่เข้าไป
         existingData.push(studentObj);
-
-        // บันทึกกลับลงไปใน LocalStorage
         localStorage.setItem("studentData", JSON.stringify(existingData));
-
         console.log("Saved to LocalStorage:", existingData);
       }
 
       // --- 2.6 Function loadFromStorage ---
       function loadFromStorage() {
-        // 1. ดึงข้อมูลจาก localStorage โดยใช้ชื่อ key 'studentData'
         let jsonStr = localStorage.getItem("studentData");
-
-        // 2. ตรวจสอบว่ามีข้อมูลหรือไม่
         if (jsonStr) {
-          // ถ้ามี: ให้แปลงจาก String -> Array (JSON) แล้วส่งค่ากลับไป
           return JSON.parse(jsonStr);
         } else {
-          // ถ้าไม่มี: ให้ส่งค่ากลับเป็น null
           return null;
         }
       }
 
-      // --- Event Listener (การทำงานหลัก) ---
+      // --- 2.7 Main Handler (แก้ไขให้ Alert ตรงตามโจทย์ 100%) ---
+      function handleCalculate() {
+        // 1. Get values จาก input fields
+        let name = document.getElementById("student-name").value;
+        let subject = document.getElementById("subject-name").value;
+        let midStr = document.getElementById("midterm-score").value;
+        let finalStr = document.getElementById("final-score").value;
+        let assignStr = document.getElementById("assignment-score").value;
+
+        // 2. Validate input ทั้งหมด
+
+        // 2.1 ตรวจสอบ Name และ Subject
+        if (name.trim() === "" || subject.trim() === "") {
+          alert("Please enter student name and subject");
+          return; // return early
+        }
+
+        // 2.2 ตรวจสอบคะแนน (ใช้ validateScore เช็คก่อนว่าผ่านไหม)
+        if (
+          !validateScore(midStr) ||
+          !validateScore(finalStr) ||
+          !validateScore(assignStr)
+        ) {
+          // ถ้าไม่ผ่าน ให้เช็คละเอียดเพื่อแยกข้อความเตือนตามโจทย์
+          // ฟังก์ชันเช็คว่าเป็นตัวเลขที่ถูกต้องไหม (ไม่ว่าง และ ไม่ใช่ NaN)
+          const isInvalidNum = (str) =>
+            String(str).trim() === "" || isNaN(Number(str));
+
+          if (
+            isInvalidNum(midStr) ||
+            isInvalidNum(finalStr) ||
+            isInvalidNum(assignStr)
+          ) {
+            alert("Please enter valid numbers only"); // กรณีไม่ใช่ตัวเลข
+          } else {
+            alert("All scores must be between 0-100"); // กรณีเป็นตัวเลขแต่เกินช่วง
+          }
+          return; // return early
+        }
+
+        // 3. Calculate score
+        let mid = Number(midStr);
+        let fin = Number(finalStr);
+        let ass = Number(assignStr);
+        let total = calculateScore(mid, fin, ass);
+
+        // 4. Convert score to Letter Grade
+        let grade = getGrade(total);
+
+        // (แถม) หา Status เพื่อใช้ใส่ใน Object
+        let status = getStatus(grade);
+
+        // 5. Display results
+        document.getElementById("total-score").innerText = total.toFixed(2);
+        document.getElementById("final-grade").innerText = grade;
+        let statusElem = document.getElementById("pass-status");
+        statusElem.innerText = status;
+        statusElem.style.color = status === "FAIL" ? "red" : "green";
+        document.getElementById("result-container").style.display = "block";
+
+        // 6. เตรียมข้อมูล Object (JSON Format)
+        let studentData = {
+          name: name,
+          subject: subject,
+          midterm: mid,
+          final: fin,
+          assignment: ass,
+          score: total,
+          grade: grade,
+          status: status,
+        };
+
+        // 7. Save data to localStorage
+        saveToStorage(studentData);
+
+        // (Optional Alert)
+        // alert("Saved successfully!");
+      }
+
+      // --- Assign Event Listener ---
+      // เชื่อมปุ่ม Calculate กับฟังก์ชัน handleCalculate
       document
         .getElementById("btn-calculate")
-        .addEventListener("click", function () {
-          // 1. รับค่า (Input)
-          let name = document.getElementById("student-name").value;
-          let subject = document.getElementById("subject-name").value;
-          let midStr = document.getElementById("midterm-score").value;
-          let finalStr = document.getElementById("final-score").value;
-          let assignStr = document.getElementById("assignment-score").value;
+        .addEventListener("click", handleCalculate);
 
-          // ตรวจสอบชื่อและวิชา (ห้ามว่าง)
-          if (name.trim() === "" || subject.trim() === "") {
-            alert("กรุณาระบุชื่อและรายวิชา");
-            return;
-          }
-
-          // 2. ตรวจสอบคะแนน (Validate)
-          if (
-            !validateScore(midStr) ||
-            !validateScore(finalStr) ||
-            !validateScore(assignStr)
-          ) {
-            alert("กรุณากรอกคะแนนให้ถูกต้อง (0-100)");
-            return;
-          }
-
-          // 3. แปลงเป็นตัวเลข
-          let mid = Number(midStr);
-          let fin = Number(finalStr);
-          let ass = Number(assignStr);
-
-          // 4. คำนวณต่างๆ
-          let total = calculateScore(mid, fin, ass);
-          let grade = getGrade(total);
-          let status = getStatus(grade);
-
-          // 5. แสดงผลหน้าเว็บ
-          document.getElementById("total-score").innerText = total.toFixed(2);
-          document.getElementById("final-grade").innerText = grade;
-          let statusElem = document.getElementById("pass-status");
-          statusElem.innerText = status;
-          statusElem.style.color = status === "FAIL" ? "red" : "green";
-          document.getElementById("result-container").style.display = "block";
-
-          // --- ส่วนของข้อ 2.5: เตรียมข้อมูลและบันทึก ---
-          let studentData = {
-            name: name,
-            subject: subject,
-            midterm: mid,
-            final: fin,
-            assignment: ass,
-            score: total,
-            grade: grade,
-            status: status,
-          };
-
-          // เรียกใช้ฟังก์ชัน Save
-          saveToStorage(studentData);
-
-          alert("บันทึกข้อมูลเรียบร้อย!");
-        });
-
-      // ปุ่ม Clear (เคลียร์ทั้งหน้าจอและล้าง LocalStorage ถ้าต้องการ)
+      // ปุ่ม Clear
       document
         .getElementById("btn-clear")
         .addEventListener("click", function () {
@@ -331,8 +342,6 @@
             .querySelectorAll("input")
             .forEach((input) => (input.value = ""));
           document.getElementById("result-container").style.display = "none";
-          // หมายเหตุ: ปุ่ม Clear ปกติจะไม่ลบ localStorage
-          // แต่ถ้าโจทย์สั่งให้ลบด้วย ให้เพิ่ม localStorage.removeItem('studentData');
         });
     </script>
   </body>
