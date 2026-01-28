@@ -1,227 +1,293 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Grade Calculator Pro</title>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
-    
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+
     <style>
-        /* --- General Setup --- */
-        body {
-            font-family: 'Sarabun', sans-serif;
-            background-color: #f8f9fa;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 20px;
-        }
+      /* --- General Setup --- */
+      body {
+        font-family: "Sarabun", sans-serif;
+        background-color: #f8f9fa;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px;
+      }
 
-        /* --- 1. Flexbox Layout --- */
-        /* ข้อกำหนด: Container หลัก display: flex; flex-direction: column; */
-        .container {
-            background-color: white;
-            width: 100%;
-            max-width: 500px;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            
-            display: flex;
-            flex-direction: column;
-            gap: 20px; 
-        }
+      /* --- 1. Flexbox Layout --- */
+      .container {
+        background-color: white;
+        width: 100%;
+        max-width: 500px;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
 
-        /* ข้อกำหนด: Input rows align label และ input โดยใช้ flexbox */
-        .input-row {
-            display: flex;
-            flex-direction: column; 
-            gap: 8px;
-        }
+      .input-row {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
 
-        label {
-            font-weight: bold;
-            color: #555;
-            font-size: 14px;
-        }
+      label {
+        font-weight: bold;
+        color: #555;
+        font-size: 14px;
+      }
 
-        /* --- 2. Input Styling --- */
-        /* ข้อกำหนด: Border 2px solid, Padding 10px, Border-radius 5px */
-        input[type="text"] {
-            border: 2px solid #ddd;
-            padding: 10px;
-            border-radius: 5px;
-            font-size: 16px;
-            font-family: 'Sarabun', sans-serif; /* ให้ input ใช้ฟอนต์ไทยสวยๆ */
-            transition: all 0.3s ease;
-        }
+      /* --- 2. Input Styling --- */
+      input[type="text"] {
+        border: 2px solid #ddd;
+        padding: 10px;
+        border-radius: 5px;
+        font-size: 16px;
+        font-family: "Sarabun", sans-serif;
+        transition: all 0.3s ease;
+      }
 
-        /* ข้อกำหนด: เมื่อได้รับ Focus background-color เปลี่ยน, border-color เปลี่ยน */
-        input[type="text"]:focus {
-            background-color: #f0f8ff; /* สีพื้นหลังเปลี่ยน (ฟ้าอ่อน) */
-            border-color: #007bff;     /* สีขอบเปลี่ยน (น้ำเงิน) */
-            outline: none;
-        }
+      input[type="text"]:focus {
+        background-color: #f0f8ff;
+        border-color: #007bff;
+        outline: none;
+      }
 
-        /* --- 3. Button Styling --- */
-        /* ข้อกำหนด: Button group justify-content space-between */
-        .button-group {
-            display: flex;
-            justify-content: space-between;
-            gap: 15px;
-            margin-top: 10px;
-        }
+      /* --- 3. Button Styling --- */
+      .button-group {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        margin-top: 10px;
+      }
 
-        button {
-            padding: 12px 25px;
-            border: none;
-            border-radius: 5px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: opacity 0.2s;
-            flex: 1; /* ยืดเต็มพื้นที่ */
-            font-family: 'Sarabun', sans-serif;
-        }
-        
-        button:hover { opacity: 0.9; }
+      button {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: opacity 0.2s;
+        flex: 1;
+        font-family: "Sarabun", sans-serif;
+      }
 
-        /* ข้อกำหนด: Primary button (#calculate) สีน้ำเงิน ขาว text */
-        #btn-calculate {
-            background-color: #007bff;
-            color: white;
-        }
+      button:hover {
+        opacity: 0.9;
+      }
 
-        /* ข้อกำหนด: Secondary button (#clear) สีเทา ขาว text */
-        #btn-clear {
-            background-color: #6c757d;
-            color: white;
-        }
+      #btn-calculate {
+        background-color: #007bff;
+        color: white;
+      }
 
-        /* --- 4. Result Box --- */
-        /* ข้อกำหนด: พื้นหลังสีอ่อน, Border-left 4px สีเข้ม, Padding 15px */
-        #result-container {
-            background-color: #e8f5e9;    /* พื้นหลังเขียวอ่อน */
-            border-left: 4px solid #2e7d32; /* ขอบซ้ายเขียวเข้ม */
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 10px;
-            
-            /* ข้อกำหนด: ซ่อนตั้งแต่เริ่ม (display: none) */
-            /* หมายเหตุ: ใส่ใน CSS หรือ inline style ก็ได้ แต่ใน CSS สะอาดกว่า */
-            display: none; 
-        }
+      #btn-clear {
+        background-color: #6c757d;
+        color: white;
+      }
 
-        #result-container p {
-            margin: 8px 0;
-            font-size: 16px;
-            color: #333;
-            display: flex;
-            justify-content: space-between;
-        }
+      /* --- 4. Result Box --- */
+      #result-container {
+        background-color: #e8f5e9;
+        border-left: 4px solid #2e7d32;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 10px;
+        display: none;
+      }
 
-        #result-container span {
-            font-weight: bold;
-            font-size: 18px;
-            color: #2e7d32;
-        }
+      #result-container p {
+        margin: 8px 0;
+        font-size: 16px;
+        color: #333;
+        display: flex;
+        justify-content: space-between;
+      }
 
-        /* Optional: History Table Styling (เพื่อให้โครงสร้างครบตามรูป) */
-        .history-section {
-            margin-top: 30px;
-            border-top: 2px solid #eee;
-            padding-top: 20px;
-        }
-        table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
-        th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
-        th { background-color: #f1f1f1; }
+      #result-container span {
+        font-weight: bold;
+        font-size: 18px;
+        color: #2e7d32;
+      }
+
+      /* History Table Styling */
+      .history-section {
+        margin-top: 30px;
+        border-top: 2px solid #eee;
+        padding-top: 20px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        margin-top: 10px;
+      }
+      th,
+      td {
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+      }
+      th {
+        background-color: #f1f1f1;
+      }
     </style>
-</head>
-<body>
-
+  </head>
+  <body>
     <div class="container">
-        <h2>Grade Calculator</h2>
+      <h2>Grade Calculator</h2>
 
-        <div class="input-row">
-            <label for="student-name">ชื่อนักเรียน</label>
-            <input id="student-name" type="text" placeholder="ระบุชื่อ">
-        </div>
+      <div class="input-row">
+        <label for="student-name">ชื่อนักเรียน</label>
+        <input id="student-name" type="text" placeholder="ระบุชื่อ" />
+      </div>
 
-        <div class="input-row">
-            <label for="subject-name">รายวิชา</label>
-            <input id="subject-name" type="text" placeholder="ระบุวิชา">
-        </div>
+      <div class="input-row">
+        <label for="subject-name">รายวิชา</label>
+        <input id="subject-name" type="text" placeholder="ระบุวิชา" />
+      </div>
 
-        <div class="input-row">
-            <label for="midterm-score">Midterm (20%)</label>
-            <input id="midterm-score" type="text" placeholder="0-100">
-        </div>
+      <div class="input-row">
+        <label for="midterm-score">Midterm (20%)</label>
+        <input id="midterm-score" type="text" placeholder="0-100" />
+      </div>
 
-        <div class="input-row">
-            <label for="final-score">Final (50%)</label>
-            <input id="final-score" type="text" placeholder="0-100">
-        </div>
+      <div class="input-row">
+        <label for="final-score">Final (50%)</label>
+        <input id="final-score" type="text" placeholder="0-100" />
+      </div>
 
-        <div class="input-row">
-            <label for="assignment-score">Assignment (30%)</label>
-            <input id="assignment-score" type="text" placeholder="0-100">
-        </div>
+      <div class="input-row">
+        <label for="assignment-score">Assignment (30%)</label>
+        <input id="assignment-score" type="text" placeholder="0-100" />
+      </div>
 
-        <div class="button-group">
-            <button id="btn-calculate">Calculate Grade</button>
-            <button id="btn-clear">Clear</button>
-        </div>
+      <div class="button-group">
+        <button id="btn-calculate">Calculate Grade</button>
+        <button id="btn-clear">Clear</button>
+      </div>
 
-        <div id="result-container">
-            <p>Total Score: <span id="total-score">0</span></p>
-            <p>Final Grade: <span id="final-grade">-</span></p>
-            <p>Status: <span id="pass-status">-</span></p>
-        </div>
+      <div id="result-container">
+        <p>Total Score: <span id="total-score">0</span></p>
+        <p>Final Grade: <span id="final-grade">-</span></p>
+        <p>Status: <span id="pass-status">-</span></p>
+      </div>
 
-        <div class="history-section">
-            <h4>History</h4>
-            <table id="history-table">
-                <thead>
-                    <tr>
-                        <th>ชื่อ</th>
-                        <th>รายวิชา</th>
-                        <th>คะแนนรวม</th>
-                        <th>เกรด</th>
-                        <th>สถานะ</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    </tbody>
-            </table>
-        </div>
+      <div class="history-section">
+        <h4>History</h4>
+        <table id="history-table">
+          <thead>
+            <tr>
+              <th>ชื่อ</th>
+              <th>รายวิชา</th>
+              <th>คะแนนรวม</th>
+              <th>เกรด</th>
+              <th>สถานะ</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </div>
 
     <script>
-        function validateScore(score) {
-            // 1. ตรวจสอบค่าว่าง (ต้องทำก่อนแปลงเป็นตัวเลข)
-            if (String(score).trim() === "") {
-                return false;
-            }
+      // --- 2.1 Input Validation ---
+      function validateScore(score) {
+        if (String(score).trim() === "") return false;
+        const num = Number(score);
+        if (isNaN(num)) return false;
+        if (num < 0 || num > 100) return false;
+        return true;
+      }
 
-            // 2. แปลงเป็นตัวเลข
-            const num = Number(score);
+      // --- 2.2 Calculate Score ---
+      function calculateScore(midterm, final, assignment) {
+        return midterm * 0.2 + final * 0.5 + assignment * 0.3;
+      }
 
-            // 3. ตรวจสอบว่าเป็น NaN หรือไม่
-            if (isNaN(num)) {
-                return false;
-            }
+      // --- 2.3 Convert score to Letter Grade ---
+      function getGrade(score) {
+        // Grading Scale:
+        // 80-100 -> A
+        // 70-79  -> B
+        // 60-69  -> C
+        // 50-59  -> D
+        // 0-49   -> F
 
-            // 4. ตรวจสอบช่วงคะแนน 0 - 100
-            if (num < 0 || num > 100) {
-                return false;
-            }
-
-            // ผ่านทุกเงื่อนไข
-            return true;
+        if (score >= 80) {
+          return "A";
+        } else if (score >= 70) {
+          return "B";
+        } else if (score >= 60) {
+          return "C";
+        } else if (score >= 50) {
+          return "D";
+        } else {
+          return "F";
         }
+      }
+
+      // --- Event Listener ---
+      document
+        .getElementById("btn-calculate")
+        .addEventListener("click", function () {
+          // 1. รับค่า
+          let midStr = document.getElementById("midterm-score").value;
+          let finalStr = document.getElementById("final-score").value;
+          let assignStr = document.getElementById("assignment-score").value;
+
+          // 2. ตรวจสอบ
+          if (
+            !validateScore(midStr) ||
+            !validateScore(finalStr) ||
+            !validateScore(assignStr)
+          ) {
+            alert("กรุณากรอกคะแนนให้ถูกต้อง");
+            return;
+          }
+
+          // 3. แปลงเป็นตัวเลข
+          let mid = Number(midStr);
+          let fin = Number(finalStr);
+          let ass = Number(assignStr);
+
+          // 4. คำนวณคะแนนรวม
+          let total = calculateScore(mid, fin, ass);
+
+          // 5. ตัดเกรด (เรียกใช้ฟังก์ชันข้อ 2.3 ตรงนี้!)
+          let grade = getGrade(total);
+
+          // 6. แสดงผลลัพธ์
+          document.getElementById("total-score").innerText = total.toFixed(2);
+          document.getElementById("final-grade").innerText = grade; // แสดงเกรด A-F
+
+          // เปิดกล่องผลลัพธ์
+          document.getElementById("result-container").style.display = "block";
+
+          // Log เพื่อตรวจสอบ
+          console.log("Total:", total, "Grade:", grade);
+        });
+
+      // ปุ่ม Clear
+      document
+        .getElementById("btn-clear")
+        .addEventListener("click", function () {
+          document
+            .querySelectorAll("input")
+            .forEach((input) => (input.value = ""));
+          document.getElementById("result-container").style.display = "none";
+        });
     </script>
-    
-</body>
+  </body>
 </html>
