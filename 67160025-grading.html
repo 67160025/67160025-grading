@@ -198,5 +198,30 @@
         </div>
     </div>
 
+    <script>
+        function validateScore(score) {
+            // 1. ตรวจสอบค่าว่าง (ต้องทำก่อนแปลงเป็นตัวเลข)
+            if (String(score).trim() === "") {
+                return false;
+            }
+
+            // 2. แปลงเป็นตัวเลข
+            const num = Number(score);
+
+            // 3. ตรวจสอบว่าเป็น NaN หรือไม่
+            if (isNaN(num)) {
+                return false;
+            }
+
+            // 4. ตรวจสอบช่วงคะแนน 0 - 100
+            if (num < 0 || num > 100) {
+                return false;
+            }
+
+            // ผ่านทุกเงื่อนไข
+            return true;
+        }
+    </script>
+    
 </body>
 </html>
