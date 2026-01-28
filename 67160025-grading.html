@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade Calculator Pro</title>
+    <style>
+        /* CSS Reset & Font */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8f9fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* --- Flexbox Layout: Container หลัก --- */
+        .container {
+            background-color: white;
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            
+            /* Requirement: Display Flex, Flex-direction Column */
+            display: flex;
+            flex-direction: column;
+            gap: 20px; /* ระยะห่างระหว่างแต่ละ row */
+        }
+
+        h2 {
+            text-align: center;
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+
+        /* --- Flexbox Layout: Input Rows --- */
+        .input-row {
+            /* Requirement: Align label and input using flexbox */
+            display: flex;
+            flex-direction: column; /* จัด label ไว้บน input */
+            gap: 8px;
+        }
+
+        label {
+            font-weight: bold;
+            color: #555;
+            font-size: 14px;
+        }
+
+        /* --- Input Styling --- */
+        input[type="text"] {
+            /* Requirement: Styling */
+            border: 2px solid #ddd; /* Border 2px */
+            padding: 10px;          /* Padding 10px */
+            border-radius: 5px;     /* Border-radius 5px */
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        /* Requirement: Focus State */
+        input[type="text"]:focus {
+            background-color: #f0f8ff; /* เปลี่ยนสีพื้นหลัง */
+            border-color: #007bff;     /* เปลี่ยนสีขอบ */
+            outline: none;
+        }
+
+        /* --- Flexbox Layout: Button Group --- */
+        .button-group {
+            /* Requirement: Justify-content space-between */
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        /* --- Button Styling --- */
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            flex: 1; /* ให้ปุ่มยืดเต็มพื้นที่เท่าๆ กัน */
+        }
+        
+        button:hover { opacity: 0.9; }
+
+        /* Requirement: Primary Button (Blue) */
+        #btn-calculate {
+            background-color: #007bff; /* สีน้ำเงิน */
+            color: white;
+        }
+
+        /* Requirement: Secondary Button (Gray) */
+        #btn-clear {
+            background-color: #6c757d; /* สีเทา */
+            color: white;
+        }
+
+        /* Optional: Disabled state style */
+        button:disabled {
+            background-color: #cccccc !important;
+            cursor: not-allowed;
+        }
+
+        /* --- Result Box Styling --- */
+        #result-container {
+            /* Requirement: ซ่อนตั้งแต่เริ่ม */
+            display: none; 
+            
+            /* Requirement: Styling */
+            background-color: #e8f5e9;    /* พื้นหลังสีอ่อน (เขียวอ่อน) */
+            border-left: 4px solid #2e7d32; /* ขอบซ้ายหนาสีเข้ม */
+            padding: 15px;
+            border-radius: 8px;
+            
+            margin-top: 10px;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #result-container p {
+            margin: 8px 0;
+            font-size: 16px;
+            color: #333;
+            display: flex;
+            justify-content: space-between; /* จัดข้อความชิดซ้าย-ขวา */
+        }
+
+        #result-container span {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        /* History Table (Optional but kept for functionality) */
+        .history-section {
+            margin-top: 30px;
+            border-top: 2px solid #eee;
+            padding-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th, td {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+        th { background-color: #f8f9fa; }
+        .pass { color: #2e7d32; font-weight: bold; }
+        .fail { color: #c62828; font-weight: bold; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Grade Calculator</h2>
+
+        <div class="input-row">
+            <label for="student-name">ชื่อนักเรียน</label>
+            <input id="student-name" type="text" placeholder="ระบุชื่อ">
+        </div>
+
+        <div class="input-row">
+            <label for="subject-name">รายวิชา</label>
+            <input id="subject-name" type="text" placeholder="ระบุวิชา">
+        </div>
+
+        <div class="input-row">
+            <label for="midterm-score">Midterm (20%)</label>
+            <input id="midterm-score" type="text" placeholder="0-100">
+        </div>
+
+        <div class="input-row">
+            <label for="final-score">Final (50%)</label>
+            <input id="final-score" type="text" placeholder="0-100">
+        </div>
+
+        <div class="input-row">
+            <label for="assignment-score">Assignment (30%)</label>
+            <input id="assignment-score" type="text" placeholder="0-100">
+        </div>
+
+        <div class="button-group">
+            <button id="btn-calculate">Calculate</button>
+            <button id="btn-clear">Clear</button>
+        </div>
+
+        <div id="result-container">
+            <p>Total Score: <span id="total-score">0</span></p>
+            <p>Final Grade: <span id="final-grade">-</span></p>
+            <p>Status: <span id="pass-status">-</span></p>
+        </div>
+
+        <div class="history-section">
+            <h4>History</h4>
+            <table id="history-table">
+                <thead>
+                    <tr>
+                        <th>ชื่อ</th>
+                        <th>คะแนน</th>
+                        <th>เกรด</th>
+                        <th>สถานะ</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // --- Logic Part ---
+
+        // โหลดข้อมูลเก่าเมื่อเปิดหน้าเว็บ
+        document.addEventListener('DOMContentLoaded', loadHistory);
+
+        // Event Listener ปุ่ม Calculate
+        document.getElementById('btn-calculate').addEventListener('click', function() {
+            // รับค่า
+            const name = document.getElementById('student-name').value.trim();
+            const subject = document.getElementById('subject-name').value.trim();
+            const midtermStr = document.getElementById('midterm-score').value.trim();
+            const finalStr = document.getElementById('final-score').value.trim();
+            const assignStr = document.getElementById('assignment-score').value.trim();
+
+            // Validation: ห้ามว่าง
+            if(!name || !subject || !midtermStr || !finalStr || !assignStr) {
+                alert("กรุณากรอกข้อมูลให้ครบทุกช่อง");
+                return;
+            }
+
+            const midterm = parseFloat(midtermStr);
+            const final = parseFloat(finalStr);
+            const assign = parseFloat(assignStr);
+
+            // Validation: ตัวเลข 0-100
+            if(isNaN(midterm) || midterm < 0 || midterm > 100 ||
+               isNaN(final) || final < 0 || final > 100 ||
+               isNaN(assign) || assign < 0 || assign > 100) {
+                alert("คะแนนต้องเป็นตัวเลขระหว่าง 0 - 100");
+                return;
+            }
+
+            // คำนวณ
+            const total = (midterm * 0.2) + (final * 0.5) + (assign * 0.3);
+            
+            // ตัดเกรด
+            let grade, status;
+            if(total >= 80) { grade = 'A'; status = 'PASS'; }
+            else if(total >= 70) { grade = 'B'; status = 'PASS'; }
+            else if(total >= 60) { grade = 'C'; status = 'PASS'; }
+            else if(total >= 50) { grade = 'D'; status = 'PASS'; }
+            else { grade = 'F'; status = 'FAIL'; }
+
+            // 1. แสดงผลที่ Result Box
+            const resultBox = document.getElementById('result-container');
+            const statusSpan = document.getElementById('pass-status');
+            
+            document.getElementById('total-score').innerText = total.toFixed(2);
+            document.getElementById('final-grade').innerText = grade;
+            statusSpan.innerText = status;
+            
+            // เปลี่ยนสีข้อความ Status ตามผลลัพธ์
+            statusSpan.style.color = (status === 'PASS') ? '#2e7d32' : '#c62828';
+            
+            // แสดงกล่องผลลัพธ์ (เปลี่ยน display จาก none เป็น block)
+            resultBox.style.display = 'block';
+
+            // 2. บันทึกและแสดงในตาราง
+            const entry = { name, subject, total: total.toFixed(2), grade, status };
+            saveToLocalStorage(entry);
+            addHistoryRow(entry);
+        });
+
+        // Event Listener ปุ่ม Clear
+        document.getElementById('btn-clear').addEventListener('click', function() {
+            // ล้าง input
+            document.querySelectorAll('input').forEach(input => input.value = '');
+            // ซ่อน Result Box
+            document.getElementById('result-container').style.display = 'none';
+        });
+
+        // Functions สำหรับ History / LocalStorage
+        function saveToLocalStorage(data) {
+            let history = JSON.parse(localStorage.getItem('gradeHistory')) || [];
+            history.push(data);
+            localStorage.setItem('gradeHistory', JSON.stringify(history));
+        }
+
+        function loadHistory() {
+            let history = JSON.parse(localStorage.getItem('gradeHistory')) || [];
+            history.forEach(addHistoryRow);
+        }
+
+        function addHistoryRow(data) {
+            const tbody = document.querySelector('#history-table tbody');
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${data.name} (${data.subject})</td>
+                <td>${data.total}</td>
+                <td>${data.grade}</td>
+                <td class="${data.status === 'PASS' ? 'pass' : 'fail'}">${data.status}</td>
+            `;
+            // แทรกแถวใหม่บนสุด (เพื่อให้เห็นล่าสุดก่อน)
+            tbody.insertBefore(tr, tbody.firstChild);
+        }
+    </script>
+</body>
+</html>
