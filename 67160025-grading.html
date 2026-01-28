@@ -202,92 +202,94 @@
     </div>
 
     <script>
-      // --- 2.1 Input Validation ---
-      function validateScore(score) {
-        if (String(score).trim() === "") return false;
-        const num = Number(score);
-        if (isNaN(num)) return false;
-        if (num < 0 || num > 100) return false;
-        return true;
-      }
-
-      // --- 2.2 Calculate Score ---
-      function calculateScore(midterm, final, assignment) {
-        return midterm * 0.2 + final * 0.5 + assignment * 0.3;
-      }
-
-      // --- 2.3 Convert score to Letter Grade ---
-      function getGrade(score) {
-        // Grading Scale:
-        // 80-100 -> A
-        // 70-79  -> B
-        // 60-69  -> C
-        // 50-59  -> D
-        // 0-49   -> F
-
-        if (score >= 80) {
-          return "A";
-        } else if (score >= 70) {
-          return "B";
-        } else if (score >= 60) {
-          return "C";
-        } else if (score >= 50) {
-          return "D";
-        } else {
-          return "F";
+        // --- 2.1 Validate Score ---
+        function validateScore(score) {
+            if (String(score).trim() === "") return false;
+            const num = Number(score);
+            if (isNaN(num)) return false;
+            if (num < 0 || num > 100) return false;
+            return true;
         }
-      }
 
-      // --- Event Listener ---
-      document
-        .getElementById("btn-calculate")
-        .addEventListener("click", function () {
-          // 1. รับค่า
-          let midStr = document.getElementById("midterm-score").value;
-          let finalStr = document.getElementById("final-score").value;
-          let assignStr = document.getElementById("assignment-score").value;
+        // --- 2.2 Calculate Score ---
+        function calculateScore(midterm, final, assignment) {
+            // สูตร: (Midterm 20%) + (Final 50%) + (Assignment 30%)
+            return (midterm * 0.2) + (final * 0.5) + (assignment * 0.3);
+        }
 
-          // 2. ตรวจสอบ
-          if (
-            !validateScore(midStr) ||
-            !validateScore(finalStr) ||
-            !validateScore(assignStr)
-          ) {
-            alert("กรุณากรอกคะแนนให้ถูกต้อง");
-            return;
-          }
+        // --- 2.3 Get Grade ---
+        function getGrade(score) {
+            if (score >= 80) return 'A';
+            else if (score >= 70) return 'B';
+            else if (score >= 60) return 'C';
+            else if (score >= 50) return 'D';
+            else return 'F';
+        }
 
-          // 3. แปลงเป็นตัวเลข
-          let mid = Number(midStr);
-          let fin = Number(finalStr);
-          let ass = Number(assignStr);
+        // --- 2.4 Get Status (เพิ่มใหม่) ---
+        function getStatus(grade) {
+            if (grade === 'F') {
+                return 'FAIL';
+            } else {
+                return 'PASS';
+            }
+        }
 
-          // 4. คำนวณคะแนนรวม
-          let total = calculateScore(mid, fin, ass);
+        // --- Event Listener (การทำงานหลัก) ---
+        document.getElementById('btn-calculate').addEventListener('click', function() {
+            // 1. รับค่า
+            let midStr = document.getElementById('midterm-score').value;
+            let finalStr = document.getElementById('final-score').value;
+            let assignStr = document.getElementById('assignment-score').value;
 
-          // 5. ตัดเกรด (เรียกใช้ฟังก์ชันข้อ 2.3 ตรงนี้!)
-          let grade = getGrade(total);
+            // 2. ตรวจสอบ (Validate)
+            if (!validateScore(midStr) || !validateScore(finalStr) || !validateScore(assignStr)) {
+                alert("กรุณากรอกคะแนนให้ถูกต้อง (0-100) และห้ามเว้นว่าง");
+                return;
+            }
 
-          // 6. แสดงผลลัพธ์
-          document.getElementById("total-score").innerText = total.toFixed(2);
-          document.getElementById("final-grade").innerText = grade; // แสดงเกรด A-F
+            // 3. แปลงตัวเลข
+            let mid = Number(midStr);
+            let fin = Number(finalStr);
+            let ass = Number(assignStr);
 
-          // เปิดกล่องผลลัพธ์
-          document.getElementById("result-container").style.display = "block";
+            // 4. คำนวณ (Calculate) -> ข้อ 2.2
+            let total = calculateScore(mid, fin, ass);
 
-          // Log เพื่อตรวจสอบ
-          console.log("Total:", total, "Grade:", grade);
+            // 5. ตัดเกรด (Get Grade) -> ข้อ 2.3
+            let grade = getGrade(total);
+
+            // 6. เช็คสถานะ (Get Status) -> ข้อ 2.4 **(เรียกใช้ตรงนี้)**
+            let status = getStatus(grade);
+
+            // 7. แสดงผลลัพธ์
+            document.getElementById('total-score').innerText = total.toFixed(2);
+            document.getElementById('final-grade').innerText = grade;
+            
+            // แสดงสถานะ PASS/FAIL
+            let statusElement = document.getElementById('pass-status');
+            statusElement.innerText = status;
+
+            // (แถม) เปลี่ยนสีตัวอักษร: PASS=เขียว, FAIL=แดง
+            if (status === 'FAIL') {
+                statusElement.style.color = 'red';
+            } else {
+                statusElement.style.color = 'green';
+            }
+            
+            // เปิดกล่องแสดงผล
+            document.getElementById('result-container').style.display = 'block';
+
+            // Log เพื่อตรวจสอบ
+            console.log(`Total: ${total}, Grade: ${grade}, Status: ${status}`);
         });
 
-      // ปุ่ม Clear
-      document
-        .getElementById("btn-clear")
-        .addEventListener("click", function () {
-          document
-            .querySelectorAll("input")
-            .forEach((input) => (input.value = ""));
-          document.getElementById("result-container").style.display = "none";
+        // ปุ่ม Clear
+        document.getElementById('btn-clear').addEventListener('click', function() {
+            document.querySelectorAll('input').forEach(input => input.value = '');
+            document.getElementById('result-container').style.display = 'none';
         });
+
     </script>
   </body>
 </html>
