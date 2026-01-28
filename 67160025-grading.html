@@ -202,94 +202,123 @@
     </div>
 
     <script>
-        // --- 2.1 Validate Score ---
-        function validateScore(score) {
-            if (String(score).trim() === "") return false;
-            const num = Number(score);
-            if (isNaN(num)) return false;
-            if (num < 0 || num > 100) return false;
-            return true;
-        }
+      // --- 2.1 Validate Score ---
+      function validateScore(score) {
+        if (String(score).trim() === "") return false;
+        const num = Number(score);
+        if (isNaN(num)) return false;
+        if (num < 0 || num > 100) return false;
+        return true;
+      }
 
-        // --- 2.2 Calculate Score ---
-        function calculateScore(midterm, final, assignment) {
-            // สูตร: (Midterm 20%) + (Final 50%) + (Assignment 30%)
-            return (midterm * 0.2) + (final * 0.5) + (assignment * 0.3);
-        }
+      // --- 2.2 Calculate Score ---
+      function calculateScore(midterm, final, assignment) {
+        return midterm * 0.2 + final * 0.5 + assignment * 0.3;
+      }
 
-        // --- 2.3 Get Grade ---
-        function getGrade(score) {
-            if (score >= 80) return 'A';
-            else if (score >= 70) return 'B';
-            else if (score >= 60) return 'C';
-            else if (score >= 50) return 'D';
-            else return 'F';
-        }
+      // --- 2.3 Get Grade ---
+      function getGrade(score) {
+        if (score >= 80) return "A";
+        else if (score >= 70) return "B";
+        else if (score >= 60) return "C";
+        else if (score >= 50) return "D";
+        else return "F";
+      }
 
-        // --- 2.4 Get Status ---
-        function getStatus(grade) {
-            if (grade === 'F') {
-                return 'FAIL';
-            } else {
-                return 'PASS';
-            }
-        }
+      // --- 2.4 Get Status ---
+      function getStatus(grade) {
+        return grade === "F" ? "FAIL" : "PASS";
+      }
 
-        // --- Event Listener (การทำงานหลัก) ---
-        document.getElementById('btn-calculate').addEventListener('click', function() {
-            // 1. รับค่า
-            let midStr = document.getElementById('midterm-score').value;
-            let finalStr = document.getElementById('final-score').value;
-            let assignStr = document.getElementById('assignment-score').value;
+      // --- 2.5 Save to Storage ---
+      function saveToStorage(studentObj) {
+        // ดึงข้อมูลเก่าออกมาแปลงเป็น Array (ถ้าไม่มีให้ใช้ [])
+        let existingData =
+          JSON.parse(localStorage.getItem("studentData")) || [];
 
-            // 2. ตรวจสอบ (Validate)
-            if (!validateScore(midStr) || !validateScore(finalStr) || !validateScore(assignStr)) {
-                alert("กรุณากรอกคะแนนให้ถูกต้อง (0-100) และห้ามเว้นว่าง");
-                return;
-            }
+        // เพิ่มข้อมูลใหม่เข้าไป
+        existingData.push(studentObj);
 
-            // 3. แปลงตัวเลข
-            let mid = Number(midStr);
-            let fin = Number(finalStr);
-            let ass = Number(assignStr);
+        // บันทึกกลับลงไปใน LocalStorage
+        localStorage.setItem("studentData", JSON.stringify(existingData));
 
-            // 4. คำนวณ (Calculate) -> ข้อ 2.2
-            let total = calculateScore(mid, fin, ass);
+        console.log("Saved to LocalStorage:", existingData);
+      }
 
-            // 5. ตัดเกรด (Get Grade) -> ข้อ 2.3
-            let grade = getGrade(total);
+      // --- Event Listener (การทำงานหลัก) ---
+      document
+        .getElementById("btn-calculate")
+        .addEventListener("click", function () {
+          // 1. รับค่า (Input)
+          let name = document.getElementById("student-name").value;
+          let subject = document.getElementById("subject-name").value;
+          let midStr = document.getElementById("midterm-score").value;
+          let finalStr = document.getElementById("final-score").value;
+          let assignStr = document.getElementById("assignment-score").value;
 
-            // 6. เช็คสถานะ (Get Status) -> ข้อ 2.4 **(เรียกใช้ตรงนี้)**
-            let status = getStatus(grade);
+          // ตรวจสอบชื่อและวิชา (ห้ามว่าง)
+          if (name.trim() === "" || subject.trim() === "") {
+            alert("กรุณาระบุชื่อและรายวิชา");
+            return;
+          }
 
-            // 7. แสดงผลลัพธ์
-            document.getElementById('total-score').innerText = total.toFixed(2);
-            document.getElementById('final-grade').innerText = grade;
-            
-            // แสดงสถานะ PASS/FAIL
-            let statusElement = document.getElementById('pass-status');
-            statusElement.innerText = status;
+          // 2. ตรวจสอบคะแนน (Validate)
+          if (
+            !validateScore(midStr) ||
+            !validateScore(finalStr) ||
+            !validateScore(assignStr)
+          ) {
+            alert("กรุณากรอกคะแนนให้ถูกต้อง (0-100)");
+            return;
+          }
 
-            // (แถม) เปลี่ยนสีตัวอักษร: PASS=เขียว, FAIL=แดง
-            if (status === 'FAIL') {
-                statusElement.style.color = 'red';
-            } else {
-                statusElement.style.color = 'green';
-            }
-            
-            // เปิดกล่องแสดงผล
-            document.getElementById('result-container').style.display = 'block';
+          // 3. แปลงเป็นตัวเลข
+          let mid = Number(midStr);
+          let fin = Number(finalStr);
+          let ass = Number(assignStr);
 
-            // Log เพื่อตรวจสอบ
-            console.log(`Total: ${total}, Grade: ${grade}, Status: ${status}`);
+          // 4. คำนวณต่างๆ
+          let total = calculateScore(mid, fin, ass);
+          let grade = getGrade(total);
+          let status = getStatus(grade);
+
+          // 5. แสดงผลหน้าเว็บ
+          document.getElementById("total-score").innerText = total.toFixed(2);
+          document.getElementById("final-grade").innerText = grade;
+          let statusElem = document.getElementById("pass-status");
+          statusElem.innerText = status;
+          statusElem.style.color = status === "FAIL" ? "red" : "green";
+          document.getElementById("result-container").style.display = "block";
+
+          // --- ส่วนของข้อ 2.5: เตรียมข้อมูลและบันทึก ---
+          let studentData = {
+            name: name,
+            subject: subject,
+            midterm: mid,
+            final: fin,
+            assignment: ass,
+            score: total,
+            grade: grade,
+            status: status,
+          };
+
+          // เรียกใช้ฟังก์ชัน Save
+          saveToStorage(studentData);
+
+          alert("บันทึกข้อมูลเรียบร้อย!");
         });
 
-        // ปุ่ม Clear
-        document.getElementById('btn-clear').addEventListener('click', function() {
-            document.querySelectorAll('input').forEach(input => input.value = '');
-            document.getElementById('result-container').style.display = 'none';
+      // ปุ่ม Clear (เคลียร์ทั้งหน้าจอและล้าง LocalStorage ถ้าต้องการ)
+      document
+        .getElementById("btn-clear")
+        .addEventListener("click", function () {
+          document
+            .querySelectorAll("input")
+            .forEach((input) => (input.value = ""));
+          document.getElementById("result-container").style.display = "none";
+          // หมายเหตุ: ปุ่ม Clear ปกติจะไม่ลบ localStorage
+          // แต่ถ้าโจทย์สั่งให้ลบด้วย ให้เพิ่ม localStorage.removeItem('studentData');
         });
-
     </script>
   </body>
 </html>
