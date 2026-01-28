@@ -324,25 +324,76 @@
         // 7. Save data to localStorage
         saveToStorage(studentData);
 
-        // (Optional Alert)
-        // alert("Saved successfully!");
+        // เพิ่มข้อมูลใหม่ลงตาราง History ทันที
+        const tbody = document.querySelector("#history-table tbody");
+        const newRow = `<tr>
+      <td>${studentData.name}</td>
+      <td>${studentData.subject}</td>
+      <td>${studentData.score.toFixed(2)}</td>
+      <td>${studentData.grade}</td>
+      <td>${studentData.status}</td>
+    </tr>`;
+
+        // ถ้าตารางมีข้อความ "No data." ให้ลบออกก่อน
+        if (tbody.innerHTML.includes("No data.")) {
+          tbody.innerHTML = newRow;
+        } else {
+          tbody.innerHTML += newRow;
+        }
       }
 
-      // --- Assign Event Listener ---
-      // เชื่อมปุ่ม Calculate กับฟังก์ชัน handleCalculate
+      // --- 2.8 Clear Form Button ---
+      function handleClear() {
+        // 1. Clear ทุก input fields
+        document.getElementById("student-name").value = "";
+        document.getElementById("subject-name").value = "";
+        document.getElementById("midterm-score").value = "";
+        document.getElementById("final-score").value = "";
+        document.getElementById("assignment-score").value = "";
+
+        // 2. ซ่อน result section
+        document.getElementById("result-container").style.display = "none";
+      }
+
+      // --- 2.9 Auto-load on Page Load ---
+      window.addEventListener("DOMContentLoaded", () => {
+        // 1. Load data จาก localStorage ด้วยฟังก์ชัน loadFromStorage()
+        const data = loadFromStorage();
+
+        // 2. ถ้ามีข้อมูล ให้แสดงข้อมูลในส่วน History (ใช้ .map() เมธอด)
+        const tbody = document.querySelector("#history-table tbody");
+
+        if (data && data.length > 0) {
+          // ใช้ .map() สร้าง array ของ HTML rows แล้ว join เป็น string
+          const rows = data
+            .map((item) => {
+              return `<tr>
+          <td>${item.name}</td>
+          <td>${item.subject}</td>
+          <td>${item.score.toFixed(2)}</td>
+          <td>${item.grade}</td>
+          <td>${item.status}</td>
+        </tr>`;
+            })
+            .join("");
+
+          tbody.innerHTML = rows;
+        } else {
+          // 3. ถ้าไม่มี → แสดงข้อความ No data.
+          tbody.innerHTML =
+            '<tr><td colspan="5" style="text-align:center">No data.</td></tr>';
+        }
+      });
+
+      // --- Event Listener สำหรับปุ่ม Calculate ---
       document
         .getElementById("btn-calculate")
         .addEventListener("click", handleCalculate);
 
-      // ปุ่ม Clear
+      // --- Event Listener สำหรับปุ่ม Clear ---
       document
         .getElementById("btn-clear")
-        .addEventListener("click", function () {
-          document
-            .querySelectorAll("input")
-            .forEach((input) => (input.value = ""));
-          document.getElementById("result-container").style.display = "none";
-        });
+        .addEventListener("click", handleClear);
     </script>
   </body>
 </html>
